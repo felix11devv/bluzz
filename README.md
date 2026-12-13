@@ -30,7 +30,7 @@ Bluzz is a native Android home app built with Kotlin, Jetpack Compose and Materi
 Requirements:
 - JDK 17
 - Android SDK Platform 35
-- Gradle 8.9
+- Gradle 8.9 (pinned in CI)
 
 Run from the repository root:
 
@@ -40,7 +40,7 @@ APK output:
 
     bluzz-launcher/build/outputs/apk/debug/bluzz-launcher-debug.apk
 
-The GitHub Actions workflow also builds the debug APK on pushes and pull requests to `main`. Download the `bluzz-debug-apk` artifact from a successful workflow run.
+The GitHub Actions workflow also builds the debug APK on pushes and pull requests to `main`. Download the `bluzz-debug-apk` artifact from a successful workflow run. CI installs Android Platform 35 and Build Tools 35.0.0 explicitly.
 
 ## Design and platform notes
 
