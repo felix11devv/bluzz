@@ -103,9 +103,9 @@ private fun BluzzApp(apps: List<LauncherApp>, prefs: SharedPreferences, refresh:
     var mode by remember { mutableStateOf(runCatching { DrawerMode.valueOf(prefs.getString("drawer_mode", "VERTICAL") ?: "VERTICAL") }.getOrDefault(DrawerMode.VERTICAL)) }
     var columns by remember { mutableIntStateOf(prefs.getInt("columns", 4)) }
     var glass by remember { mutableStateOf(prefs.getBoolean("glass", true)) }
-    var pinned by remember { mutableStateOf(prefs.getStringSet("pinned", emptySet())?.toSet().orEmpty()) }
+    var pinned by remember { mutableStateOf(prefs.getStringSet("pinned", null)?.toSet()) }
     val defaults = remember(apps) { apps.take(12).map { it.packageName }.toSet() }
-    val home = apps.filter { it.packageName in (pinned.ifEmpty { defaults }) }
+    val home = apps.filter { it.packageName in (pinned ?: defaults) }
     fun savePins(value: Set<String>) { pinned = value; prefs.edit().putStringSet("pinned", value).apply() }
 
     Box(Modifier.fillMaxSize().background(Bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
@@ -114,7 +114,7 @@ private fun BluzzApp(apps: List<LauncherApp>, prefs: SharedPreferences, refresh:
         AnimatedContent(screen, label = "screen", transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(140)) }) { current ->
             when (current) {
                 Screen.HOME -> HomeScreen(home, columns, glass, { screen = Screen.DRAWER }, { screen = Screen.SETTINGS }, launch, { pkg -> savePins(home.map { it.packageName }.filter { it != pkg }.toSet()) })
-                Screen.DRAWER -> DrawerScreen(apps, mode, glass, { screen = Screen.HOME }, { app -> savePins((pinned.ifEmpty { defaults }) + app.packageName) }, launch)
+                Screen.DRAWER -> DrawerScreen(apps, mode, glass, { screen = Screen.HOME }, { app -> savePins((pinned ?: defaults) + app.packageName) }, launch)
                 Screen.SETTINGS -> SettingsScreen(mode, columns, glass, { screen = Screen.HOME },
                     { mode = it; prefs.edit().putString("drawer_mode", it.name).apply() },
                     { columns = it; prefs.edit().putInt("columns", it).apply() },
