@@ -11,3 +11,5 @@ gradle --no-daemon --stacktrace :bluzz-launcher:assembleDebug
 ```
 
 The generated APK is uploaded by GitHub Actions as the `bluzz-debug-apk` artifact.
+
+CI validation: the pull-request workflow checks this toolchain before APK artifact publication.
