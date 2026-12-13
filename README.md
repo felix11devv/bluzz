@@ -1,70 +1,67 @@
 # Bluzz
 
-**A ColorOS-inspired Android launcher prototype for Samsung One UI.**
+**An iOS- and ColorOS-inspired Android launcher for Samsung One UI.**
 
-Bluzz is an alternative home-screen app focused on expressive app-opening motion, a clean translucent interface, and practical customization. It is designed to work without root; optional KernelSU integration is a separate future capability.
+Bluzz is a native Android home app built with Kotlin, Jetpack Compose and Material 3. Its visual direction combines layered gradients, translucent surfaces, rounded icon tiles and compact motion.
 
-## Initial target
+## Target device
 
-- **Device:** Samsung Galaxy A05s (SM-A057M)
-- **Software reference:** Android 15 / One UI 7.0
-- **First deliverable:** native Android launcher foundation
-- **UI:** Kotlin + Jetpack Compose
-- **Root:** optional; KernelSU is the first planned integration target
+- Samsung Galaxy A05s (SM-A057M)
+- Android 15 / One UI 7 as the first device target
+- Minimum Android version: 8.0 (API 26)
+- Root is not required. KernelSU support is a separate, optional future module.
 
-## Current status
+## Current implementation — 0.2.0
 
-**Prototype 0.1.0 — launcher foundation**
-
-The bluzz-launcher module currently provides:
-- Android HOME intent registration, so Android can offer Bluzz as a home app.
-- Discovery of launchable apps through PackageManager.
-- A searchable four-column app drawer.
-- A dark, gradient-based visual foundation.
-- An app-opening clip-reveal transition anchored to the selected icon.
-
-This is an early source prototype. It has **not yet been built, installed, or tested on a physical Galaxy A05s**. It is not a finished daily-use launcher.
+- HOME launcher registration and normal app-launcher entry point.
+- Installed-app discovery through Android's package manager.
+- iOS/ColorOS-inspired home layout with gradient backdrop, glass-like surfaces and date card.
+- Favorites grid and dock.
+- Searchable app library.
+- Vertical app drawer or horizontal pages, configurable in settings.
+- Configurable home grid density (3–5 columns).
+- Long-press an app in the library to pin it to the home screen.
+- App launch uses an icon-anchored clip-reveal request, with a normal launch fallback.
+- Preferences are stored locally.
+- Debug APK build runs in GitHub Actions and uploads an artifact.
 
 ## Build
 
 Requirements:
 - JDK 17
-- Android SDK with API 35
-- Gradle 8.11.1 or compatible
+- Android SDK Platform 35
+- Gradle 8.9
 
-From the repository root, run:
+Run from the repository root:
 
-    gradle :bluzz-launcher:assembleDebug
+    gradle --no-daemon :bluzz-launcher:assembleDebug
 
-The debug APK is generated at:
+APK output:
 
     bluzz-launcher/build/outputs/apk/debug/bluzz-launcher-debug.apk
 
-## Planned modules
+The GitHub Actions workflow also builds the debug APK on pushes and pull requests to `main`. Download the `bluzz-debug-apk` artifact from a successful workflow run.
 
-| Area | Responsibility | Status |
-|---|---|---|
-| bluzz-launcher | Home activity, app drawer, app launching | Foundation added |
-| bluzz-motion | Reusable motion tokens and curves | Research/prototype |
-| bluzz-settings | Preferences and customization | Planned |
-| bluzz-widgets | Android widget hosting | Planned |
-| bluzz-root-bridge | Explicit, optional KernelSU integration | Planned; no root commands implemented |
-| bluzz-platform | Device capability and compatibility checks | Planned |
+## Design and platform notes
 
-## Design principles
+- Material 3 provides accessible controls and a consistent component foundation; the launcher visual layer supplies the iOS/ColorOS-inspired styling.
+- Translucent surfaces and gradients are implemented; the visual glass effect is not a system-wide blur.
+- Android controls the destination app's own splash screen and first frame. Bluzz can request an icon-origin reveal, but cannot force every third-party app to reproduce ColorOS's exact system animation.
+- The app has not yet been verified on a physical Galaxy A05s. A successful CI build is not the same as device validation.
 
-1. The launcher must remain useful without root.
-2. Root access is never requested automatically.
-3. Prefer Android public APIs over hidden APIs and framework patches.
-4. Keep animation work lightweight and measure frame pacing on real hardware.
-5. Respect reduced-motion and system animation settings.
-6. Keep device-specific behavior isolated and reversible.
+## Planned work
 
-## Compatibility and safety
+| Area | Next step |
+|---|---|
+| Home customization | Drag-and-drop placement, folders and layout persistence |
+| Widgets | Native Android AppWidgetHost integration |
+| Gestures | Configurable swipe and double-tap actions |
+| Motion | Tune opening/closing transitions on the A05s |
+| KernelSU | Separate opt-in bridge, only for capabilities that genuinely need root |
 
-Bluzz is experimental. No compatibility with system-level modifications is claimed. The Galaxy A05s is the first documented test target, not a guarantee that every feature works on it.
+## Safety and compatibility
 
-The optional KernelSU integration is not part of the current launcher prototype. Do not install a custom kernel or modify boot/system partitions to test this app.
+Bluzz stays useful without root. It does not request root on startup, change SELinux, write to system partitions, or require a custom kernel. Do not modify boot or system partitions to test the launcher.
 
 ## Documentation
 
@@ -72,7 +69,3 @@ The optional KernelSU integration is not part of the current launcher prototype.
 - [Motion research](docs/RESEARCH.md)
 - [Device compatibility](docs/COMPATIBILITY.md)
 - [Contributing](CONTRIBUTING.md)
-
-## License
-
-See the repository's [LICENSE](LICENSE) file.
