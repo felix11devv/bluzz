@@ -108,7 +108,7 @@ private fun BluzzApp(apps: List<LauncherApp>, prefs: SharedPreferences, refresh:
     val home = apps.filter { it.packageName in (pinned.ifEmpty { defaults }) }
     fun savePins(value: Set<String>) { pinned = value; prefs.edit().putStringSet("pinned", value).apply() }
 
-    Box(Modifier.fillMaxSize().background(Bg)) {
+    Box(Modifier.fillMaxSize().background(Bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
         Box(Modifier.size(300.dp).align(Alignment.TopEnd).blur(65.dp).background(Brush.radialGradient(listOf(Color(0xFF6955B1), Color.Transparent)), CircleShape))
         Box(Modifier.size(250.dp).align(Alignment.BottomStart).blur(70.dp).background(Brush.radialGradient(listOf(Color(0xFF9D527F), Color.Transparent)), CircleShape))
         AnimatedContent(screen, label = "screen", transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(140)) }) { current ->
