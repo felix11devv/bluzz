@@ -6,11 +6,12 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
     </queries>
+
     <application
         android:allowBackup="false"
         android:label="Bluzz"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:theme="@style/BluzzTheme">
         <activity
             android:name=".MainActivity"
             android:exported="true"
