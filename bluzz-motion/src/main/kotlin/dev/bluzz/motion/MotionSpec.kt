@@ -35,6 +35,7 @@ data class CubicBezier(
     init {
         require(x1 in 0f..1f) { "x1 must be between 0 and 1" }
         require(x2 in 0f..1f) { "x2 must be between 0 and 1" }
+        require(y1.isFinite() && y2.isFinite()) { "y control points must be finite" }
     }
 
     override fun transform(input: Float): Float {
@@ -46,23 +47,20 @@ data class CubicBezier(
         // Find the curve parameter whose x-coordinate matches the input.
         var low = 0f
         var high = 1f
-        repeat(20) {
+        repeat(24) {
             val t = (low + high) / 2f
-            if (sample(t, x1) < x) low = t else high = t
+            if (sample(t, x1, x2) < x) low = t else high = t
         }
 
-        return sample((low + high) / 2f, y1)
+        return sample((low + high) / 2f, y1, y2)
     }
 
-    private fun sample(t: Float, firstControl: Float): Float {
+    private fun sample(t: Float, control1: Float, control2: Float): Float {
         val oneMinusT = 1f - t
-        return 3f * oneMinusT * oneMinusT * t * firstControl +
-            3f * oneMinusT * t * t * secondControl(firstControl) +
+        return 3f * oneMinusT * oneMinusT * t * control1 +
+            3f * oneMinusT * t * t * control2 +
             t * t * t
     }
-
-    private fun secondControl(firstControl: Float): Float =
-        if (firstControl == x1) x2 else y2
 }
 
 /** Initial Bluzz motion design tokens. Values are provisional. */
